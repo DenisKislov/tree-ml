@@ -1,0 +1,19 @@
+{
+  "cities_with_metro": [
+    "Екатеринбург",
+    "Казань",
+    "Москва",
+    "Нижний Новгород",
+    "Новосибирск",
+    "Самара",
+    "Санкт-Петербург"
+  ],
+  "metro_distance_by_group_km": {
+    "city_group_0": 3.608,
+    "city_group_1": 3.5985,
+    "city_group_2": 2.133,
+    "city_group_3": 2.044,
+    "city_group_4": 1.3485
+  },
+  "metro_distance_fallback_km": 2.044
+}

@@ -1,0 +1,18 @@
+[project]
+name = "tree-ml"
+version = "0.1.0"
+description = "Apartment listing price estimation with CatBoost and FastAPI"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "catboost==1.2.10",
+    "fastapi==0.136.1",
+    "numpy==2.4.4",
+    "pandas==3.0.2",
+    "pydantic==2.13.3",
+    "scikit-learn==1.8.0",
+    "uvicorn==0.45.0",
+]
+
+[dependency-groups]
+dev = ["httpx==0.28.1"]

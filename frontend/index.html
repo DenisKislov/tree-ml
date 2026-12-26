@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Оценка стоимости квартир</title>
+    <link rel="icon" type="image/png" href="/static/kartinka.png?v=2">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-pastel: #a3c4f3;
+            --bg-color: #f8fbfd;
+            --text-main: #2d3436;
+            --error-red: #e74c3c;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-color);
+            background-image: url('/static/city1.png');
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+            background-attachment: fixed;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(180deg, rgba(248,251,253,0.5) 0%, rgba(248,251,253,0.2) 100%);
+            box-shadow: inset 0 0 120px rgba(248,251,253, 0.9);
+            z-index: -1;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(2px);
+            padding: 50px;
+            border-radius: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            max-width: 900px;
+            width: 90%;
+            border: 1px solid rgba(255,255,255,0.3);
+            margin: 40px 0;
+        }
+
+        h1 {
+            text-align: center;
+            font-weight: 300;
+            letter-spacing: 1px;
+            color: var(--text-main);
+            margin-bottom: 40px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+        }
+
+        .input-group label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #000000 !important;
+            font-weight: 700 !important;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #e0e6ed;
+            border-radius: 12px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 14px;
+            color: var(--text-main);
+            background: #fff;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary-pastel);
+            box-shadow: 0 0 15px rgba(163, 196, 243, 0.3);
+            outline: none;
+        }
+
+        button {
+            grid-column: 1 / -1;
+            background: var(--primary-pastel);
+            color: #2c3e50;
+            border: none;
+            padding: 18px;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        button:disabled {
+            opacity: 0.65;
+            cursor: default;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(163, 196, 243, 0.4);
+        }
+
+        #result-box {
+            margin-top: 40px;
+            padding: 25px;
+            border-radius: 20px;
+            text-align: center;
+            transition: all 0.5s ease;
+            opacity: 0;
+        }
+
+        .price-value {
+            display: block;
+            font-size: 28px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-top: 10px;
+        }
+
+        .price-label {
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+        @media (max-width: 600px) {
+            .container { box-sizing: border-box; padding: 24px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Оценка стоимости квартир</h1>
+
+        <form id="calc-form">
+            <div class="form-grid">
+                <div class="input-group">
+                    <label for="city">Город</label>
+                    <select id="city" required disabled>
+                        <option value="">Загружаем города…</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="rooms">Количество комнат</label>
+                    <select id="rooms" required>
+                        <option value="0">Студия (0)</option>
+                        <option value="1">1-комнатная</option>
+                        <option value="2" selected>2-комнатная</option>
+                        <option value="3">3-комнатная</option>
+                        <option value="4">4-комнатная</option>
+                        <option value="5">5-комнатная</option>
+                        <option value="6">6-комнатная</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="area_total">Общая пл. (м²)</label>
+                    <input type="number" id="area_total" value="55" required min="0.01" step="any">
+                </div>
+                <div class="input-group">
+                    <label for="area_living">Жилая пл. (м²)</label>
+                    <input type="number" id="area_living" value="30" required min="0.01" step="any">
+                </div>
+
+                <div class="input-group" id="group_kitchen">
+                    <label for="area_kitchen">Пл. кухни (м²)</label>
+                    <input type="number" id="area_kitchen" value="10" min="0.01" step="any">
+                </div>
+
+                <div class="input-group">
+                    <label for="floor">Этаж</label>
+                    <input type="number" id="floor" value="5" required min="1">
+                </div>
+                <div class="input-group">
+                    <label for="floors_total">Всего этажей</label>
+                    <input type="number" id="floors_total" value="12" required min="1">
+                </div>
+
+                <div class="input-group">
+                    <label for="house_type">Тип дома</label>
+                    <select id="house_type">
+                        <option value="brick">Кирпичный</option>
+                        <option value="panel" selected>Панельный</option>
+                        <option value="monolith">Монолитный</option>
+                        <option value="monolithBrick">Монолитно-кирпичный</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="balcony">Балконов / Лоджий</label>
+                    <input type="number" id="balcony" value="1" required min="0" max="10">
+                </div>
+
+                <div class="input-group">
+                    <label for="is_new_building">Тип жилья</label>
+                    <select id="is_new_building">
+                        <option value="0">Вторичка</option>
+                        <option value="1">Новостройка</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="distance_to_center_km">До центра (км)</label>
+                    <input type="number" id="distance_to_center_km" value="10" required min="0" step="any">
+                </div>
+
+                <div class="input-group" id="group_has_metro" hidden>
+                    <label for="has_metro">Метро рядом?</label>
+                    <select id="has_metro">
+                        <option value="1">Да</option>
+                        <option value="0">Нет</option>
+                    </select>
+                </div>
+
+                <div class="input-group" id="group_metro_dist" hidden>
+                    <label for="nearest_metro_distance_km">До метро (км)</label>
+                    <input type="number" step="any" min="0" id="nearest_metro_distance_km" value="1">
+                </div>
+
+                <button type="submit" disabled>Оценить квартиру</button>
+            </div>
+        </form>
+
+        <div id="result-box" role="status" aria-live="polite">
+            <span class="price-label">Оценка цены</span>
+            <span id="price-display" class="price-value"></span>
+        </div>
+    </div>
+
+    <script src="/static/calculator.js" defer></script>
+</body>
+</html>
